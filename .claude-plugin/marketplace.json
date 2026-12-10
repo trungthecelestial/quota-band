@@ -1,0 +1,5 @@
+{
+  "name": "quota-band",
+  "owner": { "name": "trungthecelestial" },
+  "plugins": [{ "name": "quota-band", "source": "./" }]
+}

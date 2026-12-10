@@ -1,0 +1,99 @@
+import { atom, read, update } from 'claude-code'
+import type { Register } from 'claude-code'
+
+import type { Limit } from '../types'
+
+const limits = atom({ plugin: 'quota-band', key: 'limits' } as const, [] as Limit[])
+
+const tokens = atom({ plugin: 'quota-band', key: 'tokens' } as const, 0)
+
+const cost = atom({ plugin: 'quota-band', key: 'cost' } as const, 0)
+
+const fmt = (n: number) =>
+  n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : `${n}`
+
+const TRACK = '#2b3042'
+const tone = (pct: number) => (pct >= 90 ? '#e5484d' : pct >= 70 ? '#f5a524' : pct >= 40 ? '#e9c46a' : '#6fcf97')
+
+const until = (iso: string | undefined) => {
+  if (!iso) return ''
+  const ms = Date.parse(iso) - Date.now()
+  if (!(ms > 0)) return ''
+  const m = Math.round(ms / 60000)
+  if (m < 60) return ` · resets ${m}m`
+  const h = Math.floor(m / 60)
+  if (h < 48) return ` · resets ${h}h${m % 60}m`
+  return ` · resets ${Math.round(h / 24)}d`
+}
+
+const LABELS: Record<string, string> = { five_hour: '5h', seven_day: '7d' }
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    try {
+      const u = await $.session.usage()
+      await update($, limits, () => u.rateLimits.map(l => ({ ...l })))
+      const usd = u.cost?.usd ?? 0
+      await update($, cost, () => usd)
+    } catch {}
+    return next(e)
+  })
+
+  on('session.measure', async ($, e, next) => {
+    if (e.changed.includes('cost') && e.cost) {
+      const usd = e.cost.usd
+      await update($, cost, () => usd)
+    }
+    if (e.changed.includes('rateLimits')) {
+      await update($, limits, () => e.rateLimits.map(l => ({ ...l })))
+    }
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    const u = e.usage
+    if (u && !e.agentId) {
+      const n = u.input_tokens + u.output_tokens + u.cache_creation_input_tokens
+      await update($, tokens, t => t + n)
+    }
+    return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const all = await read($, limits)
+    const total = await read($, tokens)
+    const usd = await read($, cost)
+    const shown = all.filter(l => LABELS[l.kind])
+    if (e.props.hasSurvey || (shown.length === 0 && total === 0)) return next(e)
+
+    const { Box, Text } = $.ui.resolve(e)
+    return (
+      <Box gap={3} flexWrap="nowrap" paddingX={2}>
+        {shown.map(l => {
+          const pct = Math.max(0, Math.min(100, l.percentUsed))
+          const c = tone(pct)
+          return (
+            <Box key={l.kind} gap={2} flexGrow={1}>
+              <Text dimColor>{LABELS[l.kind]}</Text>
+              <Box flexGrow={1} height={1}>
+                {pct > 0 && <Box flexGrow={pct} backgroundColor={c} />}
+                {pct < 100 && <Box flexGrow={100 - pct} backgroundColor={TRACK} />}
+              </Box>
+              <Text bold color={c}>{pct}%</Text>
+              <Text dimColor>{until(l.resetsAt).replace(' · resets ', '↻ ')}</Text>
+            </Box>
+          )
+        })}
+        {total > 0 && (
+          <Box gap={2}>
+            <Text wrap="truncate">
+              <Text bold>{fmt(total)}</Text>
+              <Text dimColor> tokens</Text>
+            </Text>
+            {usd > 0 && <Text color="#6fcf97" bold>${usd.toFixed(2)}</Text>}
+          </Box>
+        )}
+      </Box>
+    )
+  })
+}
