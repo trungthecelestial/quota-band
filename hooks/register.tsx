@@ -75,7 +75,7 @@ export const register: Register = on => {
           return (
             <Box key={l.kind} gap={2} flexGrow={1} alignItems="center">
               <Text dimColor>{LABELS[l.kind]}</Text>
-              <Box flexGrow={1} height={0.5}>
+              <Box flexGrow={1} height={0.7}>
                 {pct > 0 && <Box flexGrow={pct} backgroundColor={c} />}
                 {pct < 100 && <Box flexGrow={100 - pct} backgroundColor={TRACK} />}
               </Box>
