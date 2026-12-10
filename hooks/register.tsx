@@ -73,9 +73,9 @@ export const register: Register = on => {
           const pct = Math.max(0, Math.min(100, l.percentUsed))
           const c = tone(pct)
           return (
-            <Box key={l.kind} gap={2} flexGrow={1}>
+            <Box key={l.kind} gap={2} flexGrow={1} alignItems="center">
               <Text dimColor>{LABELS[l.kind]}</Text>
-              <Box flexGrow={1} height={1}>
+              <Box flexGrow={1} height={0.5}>
                 {pct > 0 && <Box flexGrow={pct} backgroundColor={c} />}
                 {pct < 100 && <Box flexGrow={100 - pct} backgroundColor={TRACK} />}
               </Box>
