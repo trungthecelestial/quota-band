@@ -1,5 +1,8 @@
 {
   "name": "quota-band",
   "owner": { "name": "trungthecelestial" },
-  "plugins": [{ "name": "quota-band", "source": "./" }]
+  "plugins": [
+    { "name": "quota-band", "source": "./" },
+    { "name": "pr-link-band", "source": "./mods/pr-link-band" }
+  ]
 }
