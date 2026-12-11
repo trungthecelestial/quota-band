@@ -13,7 +13,7 @@ const fmt = (n: number) =>
   n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : `${n}`
 
 const TRACK = '#2b3042'
-const tone = (pct: number) => (pct >= 90 ? '#e5484d' : pct >= 70 ? '#f5a524' : pct >= 40 ? '#e9c46a' : '#6fcf97')
+const tone =(pct: number) => (pct >= 90 ? '#e5484d' : pct >= 70 ? '#f5a524' : pct >= 40 ? '#e9c46a' : '#6fcf97')
 
 const until = (iso: string | undefined) => {
   if (!iso) return ''
@@ -75,9 +75,11 @@ export const register: Register = on => {
           return (
             <Box key={l.kind} gap={2} flexGrow={1} alignItems="center">
               <Text dimColor>{LABELS[l.kind]}</Text>
-              <Box flexGrow={1} height={0.7}>
-                {pct > 0 && <Box flexGrow={pct} backgroundColor={c} />}
-                {pct < 100 && <Box flexGrow={100 - pct} backgroundColor={TRACK} />}
+              <Box flexGrow={1} borderStyle="round" borderColor={TRACK} backgroundColor={TRACK} padding={0} overflow="hidden">
+                <Box flexGrow={1} height={0.5}>
+                  {pct > 0 && <Box flexGrow={pct} backgroundColor={c} />}
+                  {pct < 100 && <Box flexGrow={100 - pct} backgroundColor={TRACK} />}
+                </Box>
               </Box>
               <Text bold color={c}>{pct}%</Text>
               <Text dimColor>{until(l.resetsAt).replace(' · resets ', '↻ ')}</Text>
