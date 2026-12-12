@@ -11,13 +11,13 @@ It needs the GitHub CLI (`gh`) on the machine, signed in with access to the repo
 At the prompt of a terminal session:
 
 ```
-/plugin install pr-link-band --marketplace trungthecelestial/quota-band
+/plugin install pr-link-band --marketplace trungthecelestial/chat-bands
 ```
 
 From a shell:
 
 ```
-claude plugin install pr-link-band --marketplace trungthecelestial/quota-band
+claude plugin install pr-link-band --marketplace trungthecelestial/chat-bands
 ```
 
-In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `trungthecelestial/quota-band`, then Add plugin.
+In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `trungthecelestial/chat-bands`, then Add plugin.
