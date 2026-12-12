@@ -1,26 +1,28 @@
-# quota-band
+# chat-bands
 
-A mod for Claude Code that shows a compact band above the chat box with your 5-hour and 7-day usage limits (colored bars, percent used, time to reset), plus the tokens and estimated cost of the current thread.
+A marketplace of mods that add a band above the chat box.
 
-Limits appear only on a subscription plan. The cost is an estimate at list prices, not your bill.
+| Plugin | What it shows |
+| --- | --- |
+| [quota-band](plugins/quota-band/README.md) | Your 5-hour and 7-day usage limits, plus the tokens and estimated cost of the current thread |
+| [pr-link-band](plugins/pr-link-band/README.md) | The related pull request as a link |
 
 ## Install
 
-At the prompt of a terminal session:
+Each plugin installs on its own. At the prompt of a terminal session:
 
 ```
-/plugin install quota-band --marketplace trungthecelestial/quota-band
+/plugin install quota-band --marketplace trungthecelestial/chat-bands
+/plugin install pr-link-band --marketplace trungthecelestial/chat-bands
 ```
 
-From a shell:
+Each plugin's README also covers installing from a shell and in the desktop app.
+
+## Layout
 
 ```
-claude plugin install quota-band --marketplace trungthecelestial/quota-band
+.claude-plugin/marketplace.json   lists the plugins
+plugins/<name>/                   one self-contained plugin per folder
 ```
 
-In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `trungthecelestial/quota-band`, then Add plugin.
-
-
-## Other mods in this repository
-
-- [pr-link-band](mods/pr-link-band/README.md): shows the related pull request as a link above the chat box. Install it with `/plugin install pr-link-band --marketplace trungthecelestial/quota-band`.
+To add a plugin, create its folder under `plugins/` and list it in `marketplace.json`.
